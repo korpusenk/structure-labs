@@ -1,0 +1,39 @@
+Данные варианта 3 (seed=33) из work/data/arrays
+self_check: OK
+
+array_sum:
+  n=   1000  t=0.000021 c
+  n=   3000  t=0.000062 c
+  n=  10000  t=0.000209 c
+  n=  30000  t=0.000644 c
+  n= 100000  t=0.002160 c
+
+array_max:
+  n=   1000  t=0.000013 c
+  n=   3000  t=0.000038 c
+  n=  10000  t=0.000126 c
+  n=  30000  t=0.000405 c
+  n= 100000  t=0.001302 c
+
+count_equal_pairs:
+  n=    500  t=0.003053 c
+  n=   1000  t=0.013734 c
+  n=   3000  t=0.119054 c
+  n=  10000  t=1.199925 c
+  n=  30000  t=11.540695 c
+
+binary_pow (по 20000 вызовов на точку, по модулю 1000000007):
+  n=     1000  log2(n)= 10.0  t=0.000001241 c
+  n=    10000  log2(n)= 13.3  t=0.000001636 c
+  n=   100000  log2(n)= 16.6  t=0.000001977 c
+  n=  1000000  log2(n)= 19.9  t=0.000002318 c
+  n= 10000000  log2(n)= 23.3  t=0.000002879 c
+
+Наклон в осях log-log (оценка показателя степени):
+  array_sum            1.008
+  array_max            1.006
+  count_equal_pairs    1.994
+
+Графики сохранены:
+  work/solution/results/lab01_loglog.png
+  work/solution/results/lab01_binary_pow.png

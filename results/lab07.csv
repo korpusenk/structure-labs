@@ -1,0 +1,41 @@
+input,algorithm,text_length,pattern,pattern_length,matches,comparisons,seconds
+texts_natural.txt,naive_search,1000002,mato vuti lavemu nur,20,1,1048028,0.17523894399994333
+texts_natural.txt,kmp_search,1000002,mato vuti lavemu nur,20,1,1039586,0.09134381700005179
+texts_natural.txt,rabin_karp_search,1000002,mato vuti lavemu nur,20,1,20,0.23536520200002542
+texts_natural.txt,boyer_moore_search,1000002,mato vuti lavemu nur,20,1,95719,0.025039890000016385
+texts_small_alphabet.txt,naive_search,1000000,fdecggfedeeg,12,1,1167053,0.18790753300004326
+texts_small_alphabet.txt,kmp_search,1000000,fdecggfedeeg,12,1,1143149,0.09927634500002114
+texts_small_alphabet.txt,rabin_karp_search,1000000,fdecggfedeeg,12,1,12,0.23549339299995609
+texts_small_alphabet.txt,boyer_moore_search,1000000,fdecggfedeeg,12,1,166746,0.041946161999931064
+texts_natural.txt,naive_search,1000002,toti vep,8,1,1049246,0.17514988100003848
+texts_natural.txt,kmp_search,1000002,toti vep,8,1,1040253,0.08917093799993836
+texts_natural.txt,rabin_karp_search,1000002,toti vep,8,1,8,0.22531173600009424
+texts_natural.txt,boyer_moore_search,1000002,toti vep,8,1,177258,0.047084036000001106
+texts_small_alphabet.txt,naive_search,1000000,affcbbfgbf,10,1,1167000,0.17982650700002978
+texts_small_alphabet.txt,kmp_search,1000000,affcbbfgbf,10,1,1142748,0.09573669099995641
+texts_small_alphabet.txt,rabin_karp_search,1000000,affcbbfgbf,10,1,10,0.22548240599996916
+texts_small_alphabet.txt,boyer_moore_search,1000000,affcbbfgbf,10,1,183816,0.04556278500001554
+texts_natural.txt,naive_search,1000002,uve meb,7,1,1094569,0.17857390099993609
+texts_natural.txt,kmp_search,1000002,uve meb,7,1,1087286,0.09155137000004743
+texts_natural.txt,rabin_karp_search,1000002,uve meb,7,1,7,0.22304679499995927
+texts_natural.txt,boyer_moore_search,1000002,uve meb,7,1,183066,0.04964004600003591
+texts_small_alphabet.txt,naive_search,1000000,cbfaeaccbabgcdgadgdcgcca,24,1,1166558,0.1779539090000526
+texts_small_alphabet.txt,kmp_search,1000000,cbfaeaccbabgcdgadgdcgcca,24,1,1142868,0.09557011099991541
+texts_small_alphabet.txt,rabin_karp_search,1000000,cbfaeaccbabgcdgadgdcgcca,24,1,24,0.22524984400001813
+texts_small_alphabet.txt,boyer_moore_search,1000000,cbfaeaccbabgcdgadgdcgcca,24,1,107531,0.027128991000040514
+texts_natural.txt,naive_search,1000002,ki basiputu rusosomo bapamo mo,30,1,1050150,0.16671680100000685
+texts_natural.txt,kmp_search,1000002,ki basiputu rusosomo bapamo mo,30,1,1039755,0.08848850699996547
+texts_natural.txt,rabin_karp_search,1000002,ki basiputu rusosomo bapamo mo,30,1,30,0.21935837099999844
+texts_natural.txt,boyer_moore_search,1000002,ki basiputu rusosomo bapamo mo,30,1,67338,0.016709469000034005
+texts_small_alphabet.txt,naive_search,1000000,aabbfagbaegaeddbfcfefdegd,25,1,1166388,0.17971336200002952
+texts_small_alphabet.txt,kmp_search,1000000,aabbfagbaegaeddbfcfefdegd,25,1,1139845,0.09447354500002803
+texts_small_alphabet.txt,rabin_karp_search,1000000,aabbfagbaegaeddbfcfefdegd,25,1,25,0.21966086699990228
+texts_small_alphabet.txt,boyer_moore_search,1000000,aabbfagbaegaeddbfcfefdegd,25,1,177621,0.04615122200004862
+texts_natural.txt,naive_search,1000002,o lenuko,8,1,1115890,0.2012304209999911
+texts_natural.txt,kmp_search,1000002,o lenuko,8,1,1087969,0.0921911729999465
+texts_natural.txt,rabin_karp_search,1000002,o lenuko,8,1,8,0.2232665779999934
+texts_natural.txt,boyer_moore_search,1000002,o lenuko,8,1,184670,0.04715557199995146
+texts_small_alphabet.txt,naive_search,1000000,eegaagdca,9,1,1166440,0.17717389800009187
+texts_small_alphabet.txt,kmp_search,1000000,eegaagdca,9,1,1139809,0.09428736799998205
+texts_small_alphabet.txt,rabin_karp_search,1000000,eegaagdca,9,1,9,0.2203904269999839
+texts_small_alphabet.txt,boyer_moore_search,1000000,eegaagdca,9,1,221416,0.05309973200007789

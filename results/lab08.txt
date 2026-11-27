@@ -1,0 +1,3 @@
+self_check: OK
+Таблица: results/lab08_chains.csv
+Таблица: results/lab08.csv

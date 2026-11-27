@@ -1,0 +1,13 @@
+self_check:
+  bubble_sort: OK
+  insertion_sort: OK
+  selection_sort: OK
+  quick_sort: OK
+  счётчики: OK
+self_check: OK
+Стабильный результат: [(1, 'c'), (2, 'a'), (2, 'b')]
+bubble_sort [(1, 'c'), (2, 'a'), (2, 'b')]
+insertion_sort [(1, 'c'), (2, 'a'), (2, 'b')]
+selection_sort [(1, 'c'), (2, 'b'), (2, 'a')]
+quick_sort [(1, 'c'), (2, 'b'), (2, 'a')]
+Таблица: results/lab03.csv

@@ -1,0 +1,2 @@
+self_check: OK
+Таблица: results/lab06.csv

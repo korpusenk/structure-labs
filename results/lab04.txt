@@ -1,0 +1,9 @@
+self_check:
+  merge_sort: OK
+  counting_sort: OK
+  radix_sort_lsd: OK
+  heap_sort: OK
+  quick_sort: OK
+  стабильность merge_sort: OK
+self_check: OK
+Таблица: results/lab04.csv
