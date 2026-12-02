@@ -1,3 +1,5 @@
+![DATA STRUCTURES & ALGORITHMS](docs/hero.svg)
+
 # Data Structures and Algorithms
 
 Eight university laboratory assignments, variant 3.
