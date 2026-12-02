@@ -1,18 +1,29 @@
-# Структуры данных и алгоритмы
+# Data Structures and Algorithms
 
-Лабораторные работы 1–8, вариант 3.
+Eight university laboratory assignments, variant 3.
 
-| № | Тема | Решение | Результаты | Отчёт |
-|---|---|---|---|---|
-| 1 | Анализ сложности | [Код](lab01.py) | [Замеры](results/lab01.txt) | [Отчёт](reports/lab01.md) |
-| 2 | Рекурсия, массив, стек и дек | [Код](lab02.py) | [Замеры](results/lab02.txt) | [Отчёт](reports/lab02.md) |
-| 3 | Простые сортировки и QuickSort | [Код](lab03.py) | [Замеры](results/lab03.csv) | [Отчёт](reports/lab03.md) |
-| 4 | Слияние, подсчёт, поразрядная сортировка и куча | [Код](lab04.py) | [Замеры](results/lab04.csv) | [Отчёт](reports/lab04.md) |
-| 5 | Бинарное дерево поиска | [Код](lab05.py) | [Замеры](results/lab05.txt) | [Отчёт](reports/lab05.md) |
-| 6 | Поиск в массиве | [Код](lab06.py) | [Замеры](results/lab06.csv) | [Отчёт](reports/lab06.md) |
-| 7 | Поиск подстроки | [Код](lab07.py) | [Замеры](results/lab07.csv) | [Отчёт](reports/lab07.md) |
-| 8 | Хеш-таблица | [Код](lab08.py) | [Замеры](results/lab08.csv) | [Отчёт](reports/lab08.md) |
+## Topics
 
-Графики доступны в отчётах.
+- Complexity analysis
+- Recursion and linear structures
+- Sorting algorithms
+- Binary search trees
+- Array search
+- Substring search
+- Hash tables
 
-Заготовки и генератор данных — кафедра «Программная инженерия» МТУСИ, 2026. [Материалы курса и лицензия CC BY 4.0](https://github.com/mel0d1an/data-structures-and-algorithms/blob/f2be05cc1e1a973896c29176df574b875e25b7cf/LICENSE.md)
+## Repository structure
+
+Each laboratory contains source code, measured results and a report.
+
+## Requirements
+
+Install the dependencies listed in `requirements.txt`.
+
+## Reports
+
+Reports and measured results are linked from the laboratory table and stored in the `reports/` and `results/` directories.
+
+## Course materials
+
+The repository includes attribution and links to the original course materials.
