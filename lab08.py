@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """ЛР 8. Хеш-таблица с отдельным цепочечным хешированием. Запуск описан в README.md."""
+
 from __future__ import annotations
 
 import argparse
-
-from experiment_output import line_chart, output_dir, write_table
 import random
 import statistics
 import string
+import sys
 import time
+from collections import Counter
+
+from experiment_output import line_chart, output_dir, write_table
 
 # ---------------------------------------------------------------------------
 # 1. Хеш-функции для строковых ключей
@@ -56,9 +59,13 @@ class HashTable:
 
     INITIAL_CAPACITY = 8
 
-    def __init__(self, capacity: int = INITIAL_CAPACITY, hash_fn=poly_hash,
-                 max_load_factor: float = 0.75) -> None:
-        if capacity <= 0 or not max_load_factor > 0:
+    def __init__(
+        self,
+        capacity: int = INITIAL_CAPACITY,
+        hash_fn=poly_hash,
+        max_load_factor: float = 0.75,
+    ) -> None:
+        if not (capacity > 0 and max_load_factor > 0):
             raise ValueError("Ёмкость и порог загрузки должны быть положительными")
         self._buckets: list[list[tuple[str, object]]] = [[] for _ in range(capacity)]
         self._size = 0
@@ -137,12 +144,14 @@ def check_invariants(table: HashTable) -> None:
     seen: set[str] = set()
     for i, bucket in enumerate(table._buckets):
         for key, _value in bucket:
-            assert table._hash_fn(key, n_buckets) == i, \
-                f"ключ {key!r} лежит не в своём бакете"
+            assert (
+                table._hash_fn(key, n_buckets) == i
+            ), f"ключ {key!r} лежит не в своём бакете"
             assert key not in seen, f"ключ {key!r} встречается дважды"
             seen.add(key)
-    assert sum(table.chain_lengths()) == len(table), \
-        "сумма длин цепочек не равна размеру таблицы"
+    assert sum(table.chain_lengths()) == len(
+        table
+    ), "сумма длин цепочек не равна размеру таблицы"
 
 
 def random_keys(rng: random.Random, n: int, length: int = 8) -> list[str]:
@@ -181,11 +190,17 @@ def self_check(seed: int = 33) -> None:
     # rehash: после массовой вставки α не превышает порога, ключи не теряются
     t = HashTable()
     rng = random.Random(seed)
-    for key in random_keys(rng, 100):
-        t.put(key, 0)
-    assert len(t) == 100 and t.load_factor <= t._max_load_factor
+    keys = random_keys(rng, 100)
+    for value, key in enumerate(keys[:6]):
+        t.put(key, value)
+    assert t.load_factor == 0.75
+    t.put(keys[6], 6)
+    assert t.load_factor == 7 / 16
+    for value, key in enumerate(keys[7:], start=7):
+        t.put(key, value)
+    assert len(t) == 100 and t.load_factor <= 0.75
     check_invariants(t)
-    assert all(value == 0 for bucket in t._buckets for _, value in bucket)
+    assert all(t.get(key) == value for value, key in enumerate(keys))
 
     # сверка с dict на последовательности случайных операций
     t, etalon = HashTable(), {}
@@ -213,7 +228,7 @@ def self_check(seed: int = 33) -> None:
 
 
 def chain_length_experiment(seed: int, n_keys: int = 2000, capacity: int = 512) -> None:
-    from collections import Counter
+    """Построить гистограммы длин цепочек на одинаковых ключах."""
     import matplotlib.pyplot as plt
 
     keys = random_keys(random.Random(seed), n_keys)
@@ -229,8 +244,10 @@ def chain_length_experiment(seed: int, n_keys: int = 2000, capacity: int = 512) 
         ax.set_yscale("log")
         ax.set_title(fn.__name__)
         ax.set_xlabel("Длина цепочки")
-        rows.extend((fn.__name__, length, frequency)
-                    for length, frequency in sorted(lengths.items()))
+        rows.extend(
+            (fn.__name__, length, frequency)
+            for length, frequency in sorted(lengths.items())
+        )
     axes[0].set_ylabel("Число бакетов")
     fig.suptitle(f"{n_keys} ключей, {capacity} бакетов")
     fig.tight_layout()
@@ -245,55 +262,97 @@ def chain_length_experiment(seed: int, n_keys: int = 2000, capacity: int = 512) 
 
 ALPHAS = [0.1, 0.25, 0.5, 0.75, 1.0, 2.0]
 CAPACITY = 4096  # фиксированная ёмкость: α регулируется числом ключей
-N_PROBES = 1000  # число операций get в одном замере
+N_PROBES = 10_000
+N_INSERTS = 64
 REPEATS = 5
 
 
-def bench(fn) -> float:
-    """Медиана времени выполнения fn() по REPEATS запускам, с прогревом."""
-    fn()  # прогрев — не учитывается
+def bench(prepare, run, keys) -> float:
+    """Медиана времени серии. Подготовка таблицы и прогрев вне замера."""
     times = []
-    for _ in range(REPEATS):
-        t0 = time.perf_counter()
-        fn()
-        times.append(time.perf_counter() - t0)
+    for repeat in range(REPEATS + 1):
+        method = prepare()
+        start = time.perf_counter()
+        run(method, keys)
+        elapsed = time.perf_counter() - start
+        if repeat > 0:
+            times.append(elapsed)
     return statistics.median(times)
 
 
+def get_all(get, keys) -> None:
+    """Выполнить серию успешных поисков."""
+    for key in keys:
+        get(key)
+
+
+def put_all(put, keys) -> None:
+    """Записать одно значение по каждому ключу серии."""
+    for key in keys:
+        put(key, 1)
+
+
+def filled_table(keys: list[str]) -> HashTable:
+    """Заполнить тестовую таблицу фиксированной ёмкости."""
+    table = HashTable(capacity=CAPACITY, max_load_factor=float("inf"))
+    for key in keys:
+        table.put(key, 0)
+    return table
+
+
+def measure_load(
+    keys: list[str], probes: list[str], new_keys: list[str]
+) -> list[tuple]:
+    """Сравнить поиск, обновление и вставку при одной начальной загрузке."""
+    table = filled_table(keys)
+    reference = dict.fromkeys(keys, 0)
+    return [
+        (
+            operation,
+            structure,
+            table.load_factor,
+            bench(prepare, run, batch) / len(batch) * 1e6,
+        )
+        for operation, structure, prepare, run, batch in (
+            ("get", "HashTable", lambda: table.get, get_all, probes),
+            ("get", "dict", lambda: reference.get, get_all, probes),
+            ("put", "HashTable", lambda: table.put, put_all, probes),
+            ("put", "dict", lambda: reference.__setitem__, put_all, probes),
+            ("insert", "HashTable", lambda: filled_table(keys).put, put_all, new_keys),
+            (
+                "insert",
+                "dict",
+                lambda: dict.fromkeys(keys, 0).__setitem__,
+                put_all,
+                new_keys,
+            ),
+        )
+    ]
+
+
 def run_benchmarks(seed: int) -> None:
-    """Время успешного get и обновления существующего ключа через put."""
+    """Построить график времени поиска, обновления и вставки от загрузки."""
     rng = random.Random(seed)
     rows = []
     for alpha in ALPHAS:
-        keys = random_keys(rng, int(CAPACITY * alpha))
-        table = HashTable(capacity=CAPACITY, max_load_factor=float("inf"))
-        reference = dict.fromkeys(keys, 0)
-        for key in keys:
-            table.put(key, 0)
+        size = int(CAPACITY * alpha)
+        batch = random_keys(rng, size + N_INSERTS)
+        keys, new_keys = batch[:size], batch[size:]
         probes = rng.choices(keys, k=N_PROBES)
-
-        def get_all(get):
-            for key in probes:
-                get(key)
-
-        def put_all(put):
-            for key in probes:
-                put(key, 1)
-
-        for operation, structure, call in (
-            ("get", "HashTable", lambda: get_all(table.get)),
-            ("get", "dict", lambda: get_all(reference.get)),
-            ("put", "HashTable", lambda: put_all(table.put)),
-            ("put", "dict", lambda: put_all(reference.__setitem__)),
-        ):
-            rows.append((operation, structure, table.load_factor,
-                         bench(call) / N_PROBES * 1e6))
+        rows.extend(measure_load(keys, probes, new_keys))
     write_table("lab08", ("operation", "structure", "alpha", "microseconds"), rows)
-    line_chart("lab08", rows, y_index=3, x_label="Коэффициент загрузки α",
-               y_label="Время на операцию, мкс", log_x=False)
+    line_chart(
+        "lab08",
+        rows,
+        y_index=3,
+        x_label="Начальная загрузка α",
+        y_label="Время на операцию, мкс",
+        log_x=False,
+    )
 
 
 def main() -> None:
+    """Запустить проверки и эксперимент для выбранного варианта."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--variant", type=int, required=True, help="номер варианта")
     args = ap.parse_args()
@@ -315,9 +374,8 @@ def demo() -> None:
     print(f"После расширения: {len(table)} ключей, загрузка {table.load_factor:.4f}")
     print(f"По ключу '0' по-прежнему доступно значение {table.get('0')}")
 
-if __name__ == "__main__":
-    import sys
 
+if __name__ == "__main__":
     if sys.argv[1:]:
         main()
     else:

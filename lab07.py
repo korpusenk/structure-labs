@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """ЛР 7. Сравнительный анализ КМП, Рабина–Карпа и Бойера–Мура. Запуск описан в README.md."""
+
 from __future__ import annotations
 
 import argparse
 
-from experiment_output import write_table
 import json
-from pathlib import Path
 import random
 import statistics
+import sys
 import time
+from pathlib import Path
+
+from experiment_output import write_table
 
 # ---------------------------------------------------------------------------
 # 1. Алгоритмы поиска подстрок (реализуются вручную, без re и str.find
@@ -81,8 +84,9 @@ def kmp_search(text: str, pattern: str) -> tuple[list[int], int]:
     return matches, comparisons
 
 
-def rabin_karp_search(text: str, pattern: str,
-                      base: int = 256, mod: int = 1_000_000_007) -> tuple[list[int], int]:
+def rabin_karp_search(
+    text: str, pattern: str, base: int = 256, mod: int = 1_000_000_007
+) -> tuple[list[int], int]:
     """Поиск Рабина–Карпа с полиномиальным хешем по модулю mod.
 
     Хеш окна пересчитывается за O(1) при сдвиге на один символ.
@@ -110,8 +114,9 @@ def rabin_karp_search(text: str, pattern: str,
             else:
                 matches.append(start)
         if start + m < n:
-            window = ((window - ord(text[start]) * highest) * base
-                      + ord(text[start + m])) % mod
+            window = (
+                (window - ord(text[start]) * highest) * base + ord(text[start + m])
+            ) % mod
     return matches, comparisons
 
 
@@ -147,12 +152,7 @@ def good_suffix_shifts(pattern: str) -> list[int]:
 
 
 def boyer_moore_search(text: str, pattern: str) -> tuple[list[int], int]:
-    """Поиск Бойера–Мура: сравнение с конца шаблона, сдвиг по эвристике
-    плохого символа (сдвиг всегда не меньше 1).
-
-    Эвристика хорошего суффикса — дополнительное требование уровня «10»
-    рубрики; добавьте её отдельной таблицей и берите максимум сдвигов.
-    """
+    """Искать справа налево со сдвигом по плохому символу и хорошему суффиксу."""
     n, m = len(text), len(pattern)
     if not m:
         return [], 0
@@ -196,11 +196,11 @@ def reference_occurrences(text: str, pattern: str) -> list[int]:
     return result
 
 
-def self_check() -> None:
+def self_check(seed: int = 33) -> None:
     """Граничные и типовые случаи + сверка всех алгоритмов с эталоном."""
     # эталон сам по себе должен вести себя ожидаемо
     assert reference_occurrences("aaaa", "aa") == [0, 1, 2]
-    assert reference_occurrences("abc", "abcd") == []
+    assert not reference_occurrences("abc", "abcd")
 
     # префикс-функция: классические примеры (проверьте вручную на бумаге)
     assert prefix_function("abcabcd") == [0, 0, 0, 1, 2, 3, 0]
@@ -217,15 +217,15 @@ def self_check() -> None:
         occ, _ = search("abc", "abc")
         assert occ == [0], f"{name}: шаблон, равный тексту"
         occ, _ = search("abc", "abcd")
-        assert occ == [], f"{name}: шаблон длиннее текста"
+        assert not occ, f"{name}: шаблон длиннее текста"
         occ, _ = search("", "a")
-        assert occ == [], f"{name}: пустой текст"
+        assert not occ, f"{name}: пустой текст"
         occ, _ = search("abc", "")
-        assert occ == [], f"{name}: пустой шаблон (инвариант заготовки)"
+        assert not occ, f"{name}: пустой шаблон (инвариант заготовки)"
 
     # сверка с эталоном на случайных строках над малым алфавитом:
     # короткий алфавит провоцирует и перекрытия, и коллизии хешей
-    rng = random.Random(0)
+    rng = random.Random(seed)
     for _ in range(300):
         text = "".join(rng.choice("ab") for _ in range(rng.randint(1, 60)))
         pattern = "".join(rng.choice("ab") for _ in range(rng.randint(1, 5)))
@@ -260,6 +260,7 @@ def bench(search, text: str, pattern: str) -> float:
 
 
 def run_benchmarks(data_dir: Path, variant: int) -> None:
+    """Проверить данные варианта и замерить поиск всех шаблонов."""
     manifest = json.loads((data_dir / "manifest.json").read_text(encoding="utf-8"))
     if manifest["variant"] != variant or manifest["seed"] != 30 + variant:
         raise ValueError("Каталог содержит данные другого варианта")
@@ -270,7 +271,9 @@ def run_benchmarks(data_dir: Path, variant: int) -> None:
     for line in patterns:
         filename, pattern = line.split("\t", 1)
         if filename not in texts:
-            texts[filename] = (data_dir / filename).read_text(encoding="utf-8").rstrip("\n")
+            texts[filename] = (
+                (data_dir / filename).read_text(encoding="utf-8").rstrip("\n")
+            )
         text = texts[filename]
         expected = reference_occurrences(text, pattern)
         if not expected:
@@ -279,18 +282,43 @@ def run_benchmarks(data_dir: Path, variant: int) -> None:
             occurrences, comparisons = fn(text, pattern)
             if occurrences != expected:
                 raise ValueError(f"{fn.__name__}: результат отличается от str.find")
-            rows.append((filename, fn.__name__, len(text), pattern, len(pattern),
-                         len(occurrences), comparisons, bench(fn, text, pattern)))
-    write_table("lab07", ("input", "algorithm", "text_length", "pattern", "pattern_length",
-                           "matches", "comparisons", "seconds"), rows)
+            rows.append(
+                (
+                    filename,
+                    fn.__name__,
+                    len(text),
+                    pattern,
+                    len(pattern),
+                    len(occurrences),
+                    comparisons,
+                    bench(fn, text, pattern),
+                )
+            )
+    write_table(
+        "lab07",
+        (
+            "input",
+            "algorithm",
+            "text_length",
+            "pattern",
+            "pattern_length",
+            "matches",
+            "comparisons",
+            "seconds",
+        ),
+        rows,
+    )
 
 
 def main() -> None:
+    """Запустить проверки и эксперимент для выбранного варианта."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--variant", type=int, required=True, help="номер варианта")
-    ap.add_argument("--data", type=Path, required=True, help="выход генератора --only texts")
+    ap.add_argument(
+        "--data", type=Path, required=True, help="выход генератора --only texts"
+    )
     args = ap.parse_args()
-    self_check()
+    self_check(30 + args.variant)
     run_benchmarks(args.data, args.variant)
 
 
@@ -302,9 +330,8 @@ def demo() -> None:
     for search in (naive_search, kmp_search, rabin_karp_search, boyer_moore_search):
         print(f"{search.__name__}: {search(text, pattern)}")
 
-if __name__ == "__main__":
-    import sys
 
+if __name__ == "__main__":
     if sys.argv[1:]:
         main()
     else:
