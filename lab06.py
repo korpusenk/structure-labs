@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """ЛР 6. Линейный, бинарный и интерполяционный поиск. Запуск описан в README.md."""
+
 from __future__ import annotations
 
 import argparse
 
-from experiment_output import line_chart, write_table
 import bisect
 import random
 import statistics
+import sys
 import time
+from math import log2
+
+from experiment_output import line_chart, write_table
 
 # ---------------------------------------------------------------------------
 # 1. Алгоритмы поиска (реализуются вручную, без in/index/bisect в основной части)
@@ -96,8 +100,7 @@ def make_dataset(n: int, distribution: str, rng: random.Random) -> list[int]:
     raise ValueError(f"неизвестное распределение: {distribution!r}")
 
 
-def pick_keys(a: list[int], rng: random.Random, count: int,
-              present: bool) -> list[int]:
+def pick_keys(a: list[int], rng: random.Random, count: int, present: bool) -> list[int]:
     """count ключей для серии поисков: присутствующие берутся из массива,
     отсутствующие подбираются вне множества его значений."""
     if present:
@@ -123,7 +126,7 @@ ALGORITHMS = [
 ]
 
 
-def self_check() -> None:
+def self_check(seed: int = 33) -> None:
     """Граничные случаи + сверка с эталоном (оператор in, list.index, bisect)."""
     for name, fn in ALGORITHMS:
         # Пустой массив: элемент не найден, сравнений нет.
@@ -142,7 +145,7 @@ def self_check() -> None:
         raise ValueError("Интерполяционный поиск на одинаковых ключах")
 
     # Сверка с эталоном стандартной библиотеки на случайных массивах.
-    rng = random.Random(0)
+    rng = random.Random(seed)
     for _ in range(300):
         a = sorted(rng.randint(0, 60) for _ in range(rng.randint(1, 40)))
         key = rng.randint(-5, 65)
@@ -170,8 +173,8 @@ def self_check() -> None:
 # ---------------------------------------------------------------------------
 
 SIZES = [1_000, 3_000, 10_000, 30_000, 100_000]
-REPEATS = 5      # число повторов серии замеров (берётся медиана)
-N_KEYS = 200     # число ключей в одной серии поисков
+REPEATS = 5  # число повторов серии замеров (берётся медиана)
+N_KEYS = 200  # число ключей в одной серии поисков
 
 
 def bench(fn, a: list[int], keys: list[int]) -> float:
@@ -193,6 +196,7 @@ def mean_comparisons(fn, a: list[int], keys: list[int]) -> float:
 
 
 def run_benchmarks(seed: int) -> None:
+    """Измерить сравнения и время поиска на двух распределениях."""
     rng = random.Random(seed)
     rows = []
     for distribution in ("uniform", "exponential"):
@@ -206,19 +210,44 @@ def run_benchmarks(seed: int) -> None:
                     seconds = bench(fn, a, keys) / len(keys)
                     rows.append((group, name, n, comparisons, seconds))
     write_table("lab06", ("input", "algorithm", "n", "comparisons", "seconds"), rows)
-    line_chart("lab06_comparisons", rows, y_index=3, x_label="Длина массива n",
-               y_label="Сравнений на запрос")
-    line_chart("lab06_time", rows, y_index=4, x_label="Длина массива n",
-               y_label="Время на запрос, с")
+    line_chart(
+        "lab06_comparisons",
+        rows,
+        y_index=3,
+        x_label="Длина массива n",
+        y_label="Сравнений на запрос",
+    )
+    line_chart(
+        "lab06_time",
+        rows,
+        y_index=4,
+        x_label="Длина массива n",
+        y_label="Время на запрос, с",
+    )
+    binary_rows = [
+        (group, algorithm, log2(n), comparisons, seconds)
+        for group, algorithm, n, comparisons, seconds in rows
+        if algorithm == "binary"
+    ]
+    line_chart(
+        "lab06_binary_log_n",
+        binary_rows,
+        y_index=4,
+        x_label="log₂ n",
+        y_label="Время на запрос, с",
+        log_x=False,
+        log_y=False,
+    )
 
 
 def main() -> None:
+    """Запустить проверки и эксперимент для выбранного варианта."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--variant", type=int, required=True, help="номер варианта")
     args = ap.parse_args()
     seed = 30 + args.variant
     random.seed(seed)
-    self_check()
+    self_check(seed)
     run_benchmarks(seed)
 
 
@@ -230,9 +259,8 @@ def demo() -> None:
     for name, search in ALGORITHMS:
         print(f"{name}: {search(values, 8)}")
 
-if __name__ == "__main__":
-    import sys
 
+if __name__ == "__main__":
     if sys.argv[1:]:
         main()
     else:
