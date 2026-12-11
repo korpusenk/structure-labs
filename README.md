@@ -15,4 +15,26 @@
 
 Графики доступны в отчётах.
 
+## Запуск лабораторных 5–8
+
+Из корня репозитория в окружении с Python 3.10+ установи зависимости.
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Команда `python demo.py` запускает быстрые проверки и примеры всех работ. Для одной работы запусти соответствующий файл без аргументов, например `python lab05.py`.
+
+Полные эксперименты варианта 3 с seed 33 запускаются следующими командами. ЛР 7 проверяет вариант по паспорту сгенерированных текстов.
+
+```bash
+python lab05.py --variant 3 > results/lab05.txt
+python lab06.py --variant 3
+python scripts/generate_data.py --variant 3 --only texts --out data/texts
+python lab07.py --variant 3 --data data/texts
+python lab08.py --variant 3
+```
+
+Таблицы и графики записываются в `results/`. Чтобы сохранить результаты повторного запуска в другом каталоге, укажи переменную окружения `LAB_OUTPUT` и направь вывод ЛР 5 в отдельный файл.
+
 Заготовки и генератор данных — кафедра «Программная инженерия» МТУСИ, 2026. [Материалы курса и лицензия CC BY 4.0](https://github.com/mel0d1an/data-structures-and-algorithms/blob/f2be05cc1e1a973896c29176df574b875e25b7cf/LICENSE.md)
