@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-from experiment_output import write_table
+from experiment_output import output_dir, write_table
 
 # ---------------------------------------------------------------------------
 # 1. Алгоритмы поиска подстрок (реализуются вручную, без re и str.find
@@ -309,6 +309,8 @@ def run_benchmarks(data_dir: Path, variant: int) -> None:
         rows,
     )
 
+    plot_benchmarks(rows)
+
 
 def main() -> None:
     """Запустить проверки и эксперимент для выбранного варианта."""
@@ -329,6 +331,55 @@ def demo() -> None:
     print(f"Ищем {pattern!r} в {text!r} (индексы, число сравнений)")
     for search in (naive_search, kmp_search, rabin_karp_search, boyer_moore_search):
         print(f"{search.__name__}: {search(text, pattern)}")
+
+
+def plot_benchmarks(rows: list[tuple]) -> None:
+    """Показать время и сравнения для каждого шаблона и типа текста."""
+    import matplotlib.pyplot as plt
+
+    titles = {
+        "texts_small_alphabet.txt": "Малый алфавит",
+        "texts_natural.txt": "Естественно-подобный текст",
+    }
+    labels = {
+        "naive_search": "Наивный",
+        "kmp_search": "КМП",
+        "rabin_karp_search": "Рабин–Карп",
+        "boyer_moore_search": "Бойер–Мур",
+    }
+    groups = {}
+    for filename, algorithm, _, pattern, _, _, comparisons, seconds in rows:
+        values = groups.setdefault(filename, {}).setdefault(pattern, {})
+        values[algorithm] = (comparisons, seconds * 1000)
+
+    fig, axes = plt.subplots(
+        len(groups), 2, figsize=(11, 3.3 * len(groups)), sharey="col", squeeze=False
+    )
+    for filename, plots in zip(groups, axes):
+        data = groups[filename]
+        patterns = sorted(data, key=lambda pattern: (len(pattern), pattern))
+        tick_labels = [
+            f"{len(pattern)}\n{pattern[:10]}{'…' if len(pattern) > 10 else ''}"
+            for pattern in patterns
+        ]
+        for metric, ax in enumerate(plots):
+            for i, (algorithm, label) in enumerate(labels.items()):
+                x = [j + (i - 1.5) * 0.16 for j in range(len(patterns))]
+                y = [data[pattern][algorithm][metric] for pattern in patterns]
+                ax.scatter(x, y, label=label, s=30)
+            ax.set_title(titles.get(filename, filename))
+            ax.set_xticks(range(len(patterns)), tick_labels, fontsize=8)
+            ax.set_ylabel(("Сравнения символов", "Время, мс")[metric])
+            if metric == 0:
+                ax.set_yscale("log")
+            ax.grid(axis="y", alpha=0.25)
+
+    handles, legend_labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, legend_labels, loc="upper center", ncol=len(labels))
+    fig.supxlabel("Шаблон: длина и начало")
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(output_dir() / "lab07.png", dpi=150)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
